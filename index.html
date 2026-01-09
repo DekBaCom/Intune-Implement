@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Intune Readiness Assessment Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        msBlue: '#0078D4',
+                        msDark: '#2b2b2b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Print Styles */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+            #result-view { display: block !important; }
+            .page-break { page-break-before: always; }
+        }
+        .hidden-tab { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <nav class="bg-white shadow-sm border-b sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-msBlue text-white p-2 rounded">
+                        <i class="fa-brands fa-microsoft text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-msBlue">Intune Readiness</h1>
+                        <p class="text-xs text-gray-500">Assessment & Planning Tool</p>
+                    </div>
+                </div>
+                <div class="flex space-x-4 items-center">
+                    <button onclick="switchTab('prereq')" id="btn-prereq" class="px-3 py-2 rounded-md text-sm font-medium bg-blue-50 text-msBlue transition">1. Pre-requisites</button>
+                    <button onclick="switchTab('quest')" id="btn-quest" class="px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-msBlue transition">2. Questionnaire</button>
+                    <button onclick="switchTab('result')" id="btn-result" class="px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-msBlue transition">3. Report & Plan</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-8">
+
+        <div id="tab-prereq" class="tab-content fade-in">
+            <div class="bg-white rounded-xl shadow p-8">
+                <h2 class="text-2xl font-bold mb-6 text-slate-700 border-b pb-2"><i class="fa-solid fa-list-check text-msBlue mr-2"></i>สิ่งที่ต้องเตรียม (Pre-requisites)</h2>
+                <p class="mb-6 text-gray-600">ตรวจสอบความพร้อมของระบบก่อนเริ่มดำเนินการ Implement Microsoft Intune</p>
+                
+                <div class="space-y-4">
+                    <label class="flex items-center p-4 border rounded-lg hover:bg-blue-50 cursor-pointer transition">
+                        <input type="checkbox" class="w-5 h-5 text-msBlue rounded border-gray-300 focus:ring-msBlue">
+                        <span class="ml-3 font-medium">Global Administrator Access (สิทธิ์สูงสุดใน Tenant)</span>
+                    </label>
+                    <label class="flex items-center p-4 border rounded-lg hover:bg-blue-50 cursor-pointer transition">
+                        <input type="checkbox" class="w-5 h-5 text-msBlue rounded border-gray-300 focus:ring-msBlue">
+                        <span class="ml-3 font-medium">Valid Licenses (Business Premium, E3, หรือ E5)</span>
+                    </label>
+                    <label class="flex items-center p-4 border rounded-lg hover:bg-blue-50 cursor-pointer transition">
+                        <input type="checkbox" class="w-5 h-5 text-msBlue rounded border-gray-300 focus:ring-msBlue">
+                        <span class="ml-3 font-medium">Verified Domain Name (เพิ่มโดเมนบริษัทใน Microsoft 365 แล้ว)</span>
+                    </label>
+                    <label class="flex items-center p-4 border rounded-lg hover:bg-blue-50 cursor-pointer transition">
+                        <input type="checkbox" class="w-5 h-5 text-msBlue rounded border-gray-300 focus:ring-msBlue">
+                        <span class="ml-3 font-medium">MDM Authority Set to Intune (ตั้งค่า MDM Authority แล้ว)</span>
+                    </label>
+                    <label class="flex items-center p-4 border rounded-lg hover:bg-blue-50 cursor-pointer transition">
+                        <input type="checkbox" class="w-5 h-5 text-msBlue rounded border-gray-300 focus:ring-msBlue">
+                        <span class="ml-3 font-medium">Apple MDM Push Certificate (สำหรับจัดการ iOS/macOS - ถ้ามี)</span>
+                    </label>
+                </div>
+                
+                <div class="mt-8 flex justify-end">
+                    <button onclick="switchTab('quest')" class="bg-msBlue text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition shadow">
+                        ถัดไป: แบบสอบถาม <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-quest" class="tab-content hidden-tab">
+            <div class="bg-white rounded-xl shadow p-8">
+                <h2 class="text-2xl font-bold mb-6 text-slate-700 border-b pb-2"><i class="fa-solid fa-clipboard-question text-msBlue mr-2"></i>แบบสำรวจ Environment & Requirements</h2>
+                
+                <form id="assessment-form" onsubmit="event.preventDefault(); generateReport();">
+                    <div class="mb-8">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 bg-gray-100 p-2 rounded">1. Current Environment (สภาพแวดล้อมปัจจุบัน)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">จำนวนผู้ใช้งาน (Users)</label>
+                                <input type="number" id="userCount" placeholder="เช่น 150" class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-msBlue focus:border-msBlue">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">รูปแบบ Identity ปัจจุบัน</label>
+                                <select id="identityType" class="w-full border-gray-300 rounded-md shadow-sm border p-2">
+                                    <option value="cloud">Cloud Only (Entra ID อย่างเดียว)</option>
+                                    <option value="hybrid">Hybrid (มี On-premise AD Sync ขึ้น Cloud)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">อุปกรณ์ Windows (เครื่อง)</label>
+                                <input type="number" id="winCount" value="0" class="w-full border-gray-300 rounded-md shadow-sm border p-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">อุปกรณ์ Mobile (iOS/Android) (เครื่อง)</label>
+                                <input type="number" id="mobileCount" value="0" class="w-full border-gray-300 rounded-md shadow-sm border p-2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 bg-gray-100 p-2 rounded">2. Goals & Requirements (ความต้องการ)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label class="flex items-start p-3 border rounded hover:bg-gray-50">
+                                <input type="checkbox" id="req-autopilot" class="mt-1 w-4 h-4 text-msBlue border-gray-300 rounded">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-medium text-gray-900">Windows Autopilot</span>
+                                    <span class="block text-xs text-gray-500">ลง Windows ใหม่ผ่าน Cloud อัตโนมัติ</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start p-3 border rounded hover:bg-gray-50">
+                                <input type="checkbox" id="req-mfa" class="mt-1 w-4 h-4 text-msBlue border-gray-300 rounded">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-medium text-gray-900">Enforce MFA / Conditional Access</span>
+                                    <span class="block text-xs text-gray-500">บังคับใช้ความปลอดภัยในการเข้าถึง</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start p-3 border rounded hover:bg-gray-50">
+                                <input type="checkbox" id="req-app" class="mt-1 w-4 h-4 text-msBlue border-gray-300 rounded">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-medium text-gray-900">App Deployment</span>
+                                    <span class="block text-xs text-gray-500">ติดตั้งโปรแกรมอัตโนมัติ (Office, 7zip, etc.)</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start p-3 border rounded hover:bg-gray-50">
+                                <input type="checkbox" id="req-mam" class="mt-1 w-4 h-4 text-msBlue border-gray-300 rounded">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-medium text-gray-900">MAM (App Protection)</span>
+                                    <span class="block text-xs text-gray-500">แยกข้อมูลบริษัทออกจากเครื่องส่วนตัว (BYOD)</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <button type="button" onclick="switchTab('prereq')" class="text-gray-600 hover:text-gray-900 px-4 py-2">
+                            <i class="fa-solid fa-arrow-left mr-2"></i> ย้อนกลับ
+                        </button>
+                        <button type="submit" class="bg-msBlue text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition shadow-lg font-bold">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Analyze & Generate Plan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-result" class="tab-content hidden-tab">
+            <div id="result-container" class="space-y-6">
+                <div class="bg-white rounded-xl shadow p-8 border-t-4 border-msBlue">
+                    <div class="flex justify-between items-start mb-4">
+                        <h2 class="text-2xl font-bold text-slate-800">ผลการประเมิน (Assessment Result)</h2>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-400">Ready to Plan</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-xs text-gray-500 uppercase font-bold">Recommended License</p>
+                            <p id="rec-license" class="text-xl font-bold text-msBlue mt-1">-</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-xs text-gray-500 uppercase font-bold">Deployment Model</p>
+                            <p id="rec-model" class="text-xl font-bold text-slate-700 mt-1">-</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-xs text-gray-500 uppercase font-bold">Est. Implementation Time</p>
+                            <p id="rec-time" class="text-xl font-bold text-slate-700 mt-1">-</p>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-lg mb-3">Gap Analysis & Needs</h3>
+                    <ul id="gap-list" class="space-y-2 text-sm text-gray-700 mb-4">
+                        </ul>
+                </div>
+
+                <div class="bg-white rounded-xl shadow overflow-hidden print-break">
+                    <div class="p-6 bg-slate-800 text-white flex justify-between items-center">
+                        <h3 class="text-xl font-bold"><i class="fa-solid fa-tasks mr-2"></i>Implementation Project Plan</h3>
+                        <div class="no-print flex gap-2">
+                             <button onclick="downloadCSV()" class="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-2 rounded transition">
+                                <i class="fa-solid fa-file-excel mr-1"></i> Excel
+                            </button>
+                            <button onclick="window.print()" class="bg-white text-slate-800 hover:bg-gray-200 text-xs px-3 py-2 rounded transition font-bold">
+                                <i class="fa-solid fa-print mr-1"></i> Print PDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 w-24">Phase</th>
+                                    <th scope="col" class="px-6 py-3 w-48">Task Name</th>
+                                    <th scope="col" class="px-6 py-3">Description & Action Items</th>
+                                    <th scope="col" class="px-6 py-3 w-32">Owner</th>
+                                </tr>
+                            </thead>
+                            <tbody id="plan-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t py-6 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
+            &copy; 2024 Intune Assessment Tool. Generated for Presale & Planning.
+        </div>
+    </footer>
+
+    <script>
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden-tab');
+                el.classList.remove('fade-in');
+            });
+            // Show target
+            const target = document.getElementById('tab-' + tabName);
+            target.classList.remove('hidden-tab');
+            target.classList.add('fade-in');
+
+            // Button Styles
+            ['prereq', 'quest', 'result'].forEach(t => {
+                const btn = document.getElementById('btn-' + t);
+                if(t === tabName) {
+                    btn.className = "px-3 py-2 rounded-md text-sm font-medium bg-blue-50 text-msBlue transition border border-blue-200";
+                } else {
+                    btn.className = "px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-msBlue transition";
+                }
+            });
+            window.scrollTo(0, 0);
+        }
+
+        let generatedPlanData = [];
+
+        function generateReport() {
+            // Get Inputs
+            const userCount = parseInt(document.getElementById('userCount').value) || 0;
+            const winCount = parseInt(document.getElementById('winCount').value) || 0;
+            const mobileCount = parseInt(document.getElementById('mobileCount').value) || 0;
+            const identity = document.getElementById('identityType').value;
+            
+            const reqAutopilot = document.getElementById('req-autopilot').checked;
+            const reqMfa = document.getElementById('req-mfa').checked;
+            const reqApp = document.getElementById('req-app').checked;
+            const reqMam = document.getElementById('req-mam').checked;
+
+            // Logic 1: License Recommendation
+            let license = "Microsoft 365 Business Premium";
+            if (userCount > 300) {
+                license = "Microsoft 365 E3 + E5 Security (Recommended) or E5";
+            }
+            document.getElementById('rec-license').innerText = license;
+
+            // Logic 2: Model
+            let model = "Cloud Native";
+            if (identity === 'hybrid') model = "Hybrid Join + Intune";
+            document.getElementById('rec-model').innerText = model;
+
+            // Logic 3: Time
+            let weeks = 4;
+            if(identity === 'hybrid') weeks += 2;
+            if(reqAutopilot) weeks += 2;
+            if(reqApp) weeks += 1;
+            document.getElementById('rec-time').innerText = `~${weeks} - ${weeks+2} Weeks`;
+
+            // Gap Analysis List
+            const gaps = [];
+            gaps.push(`<strong>License Check:</strong> Ensure all ${userCount} users have ${license}.`);
+            if (identity === 'hybrid') gaps.push(`<strong>Infrastructure:</strong> Must configure Entra Connect & Intune Connector for Hybrid Join.`);
+            if (winCount > 0 && reqAutopilot) gaps.push(`<strong>Hardware:</strong> Collect Hardware Hash for ${winCount} devices or ask Vendor for CSV.`);
+            if (mobileCount > 0 && reqMam) gaps.push(`<strong>BYOD Policy:</strong> Define App Protection Policy for iOS/Android.`);
+            
+            const gapListEl = document.getElementById('gap-list');
+            gapListEl.innerHTML = gaps.map(g => `<li class="flex gap-2 items-start"><i class="fa-solid fa-circle-exclamation text-amber-500 mt-1 text-xs"></i> <span>${g}</span></li>`).join('');
+
+            // Generate Project Plan Rows
+            const plan = [];
+            
+            // Phase 1: Foundation
+            plan.push({ ph: "Phase 1", task: "Tenant Prep", desc: "Verify Domain, Set MDM Authority, Create Admin Groups", owner: "Vendor" });
+            if(identity === 'hybrid') {
+                plan.push({ ph: "Phase 1", task: "Hybrid Connect", desc: "Config Entra Connect Sync & Intune Connector on Server", owner: "Vendor/IT" });
+            }
+            plan.push({ ph: "Phase 1", task: "Compliance Policy", desc: "Define Password Policy, Encryption (BitLocker), OS Version baseline", owner: "Vendor" });
+
+            // Phase 2: Configuration
+            if(reqMfa) plan.push({ ph: "Phase 2", task: "Security Baseline", desc: "Config Conditional Access, MFA Enforcement", owner: "Vendor" });
+            if(reqApp) plan.push({ ph: "Phase 2", task: "App Packaging", desc: "Pack Win32 Apps (.intunewin) and assign to Pilot group", owner: "Vendor" });
+            if(reqMam) plan.push({ ph: "Phase 2", task: "MAM Policy", desc: "Config App Protection for Outlook/Teams on Mobile", owner: "Vendor" });
+
+            // Phase 3: Deployment
+            if(reqAutopilot) {
+                plan.push({ ph: "Phase 3", task: "Autopilot Profile", desc: "Create Deployment Profile (OOBE settings)", owner: "Vendor" });
+                plan.push({ ph: "Phase 3", task: "Pilot Testing", desc: "Test Autopilot with IT Pilot Group (5-10 devices)", owner: "Vendor/IT" });
+            }
+            plan.push({ ph: "Phase 3", task: "Enrollment", desc: "User starts enrolling devices (Self-service or Bulk)", owner: "Users" });
+
+            // Phase 4: Handover
+            plan.push({ ph: "Phase 4", task: "Training", desc: "Admin Training & User Guide Handover", owner: "Vendor" });
+
+            // Render Table
+            const tbody = document.getElementById('plan-body');
+            tbody.innerHTML = plan.map(row => `
+                <tr class="bg-white border-b hover:bg-gray-50">
+                    <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">${row.ph}</td>
+                    <td class="px-6 py-4 font-bold text-msBlue">${row.task}</td>
+                    <td class="px-6 py-4">${row.desc}</td>
+                    <td class="px-6 py-4 text-xs font-bold bg-gray-50 text-center rounded">${row.owner}</td>
+                </tr>
+            `).join('');
+
+            generatedPlanData = plan; // Save for CSV export
+            switchTab('result');
+        }
+
+        // CSV Download Logic
+        function downloadCSV() {
+            if(generatedPlanData.length === 0) { alert('Please generate the plan first.'); return; }
+            
+            // Add BOM for Thai Support
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
+            csvContent += "Phase,Task Name,Description,Owner\n";
+
+            generatedPlanData.forEach(function(row) {
+                let rowStr = `"${row.ph}","${row.task}","${row.desc}","${row.owner}"`;
+                csvContent += rowStr + "\n";
+            });
+
+            var encodedUri = encodeURI(csvContent);
+            var link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Intune_Implementation_Plan.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
